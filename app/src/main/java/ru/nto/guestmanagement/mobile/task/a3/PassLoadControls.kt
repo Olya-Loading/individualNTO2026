@@ -45,6 +45,7 @@ fun PassLoadControls(
 
     } else if (state is PassScreenState.Content) {
         Column() {
+
             if (state.isRefreshing) {
                 CircularProgressIndicator(
                     modifier = Modifier.testTag("pass_loading")

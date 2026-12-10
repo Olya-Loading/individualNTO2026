@@ -13,6 +13,7 @@ package ru.nto.guestmanagement.mobile.task.a2
 import ru.nto.guestmanagement.mobile.model.PassDetails
 import ru.nto.guestmanagement.mobile.model.PassStatus
 import ru.nto.guestmanagement.mobile.model.Scan
+import ru.nto.guestmanagement.mobile.model.ScanDirection
 import java.time.LocalDateTime
 
 
@@ -20,8 +21,20 @@ import java.time.LocalDateTime
 fun calculatePassStatus(pass: PassDetails, scans: List<Scan>, now: LocalDateTime): PassStatus {
     if (pass.revokedAt != null) {
         return PassStatus.BLOCKED
-    } else if (now.isBefore(pass.validFrom)) return PassStatus.NOT_STARTED
-    else if (now.isAfter(pass.validTo)) return PassStatus.EXPIRED
-    else if (scans.size >= pass.maxEntries) return PassStatus.EXHAUSTED
-    else return PassStatus.ACTIVE
+    }
+    if (now.isBefore(pass.validFrom)) {
+        return PassStatus.NOT_STARTED
+    }
+    if (now.isAfter(pass.validTo)) {
+        return PassStatus.EXPIRED
+    }
+
+    val usedEntries = scans.count { scan ->
+        scan.direction == ScanDirection.ENTRY && !scan.scannedAt.isAfter(now)
+    }
+    if (usedEntries >= pass.maxEntries) {
+        return PassStatus.EXHAUSTED
+    }
+
+    return PassStatus.ACTIVE
 }

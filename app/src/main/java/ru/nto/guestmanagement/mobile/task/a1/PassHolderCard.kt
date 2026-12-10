@@ -26,30 +26,41 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun PassHolderCard(pass: PassDetails, modifier: Modifier = Modifier) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(text = pass.visitor.fullName, modifier = Modifier.testTag("pass_holder"))
-        if (pass.visitor.organization != null) {
-            Text(text = pass.visitor.organization, modifier = Modifier.testTag("pass_organization"))
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = pass.visitor.fullName,
+            modifier = Modifier.testTag("pass_holder")
+        )
+
+        if (!pass.visitor.organization.isNullOrBlank()) {
+            Text(
+                text = pass.visitor.organization,
+                modifier = Modifier.testTag("pass_organization")
+            )
         }
-        var validFrom = ""
-        if (pass.validFrom.toLocalDate() == pass.validTo.toLocalDate()) {
-            validFrom = "Действует %s, %s–%s".format(
-                pass.validFrom.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-                pass.validFrom.format(DateTimeFormatter.ofPattern("HH:mm")),
-                pass.validTo.format(DateTimeFormatter.ofPattern("HH:mm"))
+        val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        val dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+
+        val validPeriodText = if (pass.validFrom.toLocalDate() == pass.validTo.toLocalDate()) {
+            "Действует %s, %s–%s".format(
+                pass.validFrom.format(dateFormatter),
+                pass.validFrom.format(timeFormatter),
+                pass.validTo.format(timeFormatter)
             )
         } else {
-            validFrom = "Действует с %s по %s".format(
-                pass.validFrom.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")),
-                pass.validFrom.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")),
-
+            "Действует с %s по %s".format(
+                pass.validFrom.format(dateTimeFormatter),
+                pass.validTo.format(dateTimeFormatter)
             )
         }
-        Text(text = validFrom, modifier = Modifier.testTag("pass_valid_period"))
-
-        Text(text = limitText(pass.maxEntries), modifier = Modifier.testTag("pass_entries_limit"))
-
-
+        Text(
+            text = validPeriodText,
+            modifier = Modifier.testTag("pass_valid_period")
+        )
+        Text(
+            text = limitText(pass.maxEntries),
+            modifier = Modifier.testTag("pass_entries_limit")
+        )
     }
-
 }

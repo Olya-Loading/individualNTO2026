@@ -43,7 +43,7 @@ class PassLoadController(
 
     fun refresh() {
         val current = _state.value
-        if (isLoading || current !is PassScreenState.Content) return
+        if (isLoading || current !is PassScreenState.Content || current.isRefreshing) return
         _state.value = current.copy(isRefreshing = true)
         load(current)
     }

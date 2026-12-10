@@ -6,9 +6,10 @@ fun limitText(maxEntries: Int, modifier: Modifier = Modifier): String {
     var limit = "Лимит: " + maxEntries
 
     if (maxEntries == 1) return "Разовый пропуск"
-    else if (maxEntries % 10 == 1 && maxEntries != 11) {
+    val hasTeenEnding = maxEntries % 100 in 11..14
+    if (!hasTeenEnding && maxEntries % 10 == 1) {
         limit += " проход"
-    } else if (maxEntries % 10 >= 2 && maxEntries % 10 <= 4) {
+    } else if (!hasTeenEnding && maxEntries % 10 in 2..4) {
         limit += " прохода"
     } else {
         limit += " проходов"

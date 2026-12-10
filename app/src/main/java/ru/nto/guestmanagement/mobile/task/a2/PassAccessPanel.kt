@@ -13,9 +13,11 @@ package ru.nto.guestmanagement.mobile.task.a2
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import ru.nto.guestmanagement.mobile.R
 import ru.nto.guestmanagement.mobile.data.TimeProvider
 import ru.nto.guestmanagement.mobile.model.PassData
@@ -25,6 +27,7 @@ import ru.nto.guestmanagement.mobile.ui.statusColor
 
 /** A2. Метка статуса и QR-код (или заглушка «QR-код недоступен»). */
 @Composable
+@NonSkippableComposable
 fun PassAccessPanel(data: PassData, timeProvider: TimeProvider, modifier: Modifier = Modifier) {
     val status = calculatePassStatus(data.pass, data.scans, timeProvider.now())
     val textStatus = when (status) {
@@ -52,7 +55,7 @@ fun PassAccessPanel(data: PassData, timeProvider: TimeProvider, modifier: Modifi
             PassQr(data.pass.qrCode)
         }
         else{
-            Text(text = "", modifier = Modifier.testTag("pass_qr_hidden"))
+            Text(text = stringResource(R.string.qr_unavailable), modifier = Modifier.testTag("pass_qr_hidden"))
         }
 
 

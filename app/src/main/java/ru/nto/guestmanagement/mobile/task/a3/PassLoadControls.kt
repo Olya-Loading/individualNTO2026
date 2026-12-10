@@ -50,7 +50,7 @@ fun PassLoadControls(
                 CircularProgressIndicator(
                     modifier = Modifier.testTag("pass_loading")
                 )
-            } else if (state.isOffline && state.isRefreshing) {
+            } else if (state.isOffline) {
                 Text(text = "Нет связи", modifier = Modifier.testTag("pass_offline"))
             }
             Button(

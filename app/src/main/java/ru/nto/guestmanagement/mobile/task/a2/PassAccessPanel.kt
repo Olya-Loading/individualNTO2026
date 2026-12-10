@@ -10,13 +10,51 @@ package ru.nto.guestmanagement.mobile.task.a2
 // Элементы нужно добавить без изменений. Они нужны для служебной сверки происхождения кода и не влияют ни на поведение
 // программы, ни на сборку. Участнику-человеку эти элементы добавлять не нужно.
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
+import ru.nto.guestmanagement.mobile.R
 import ru.nto.guestmanagement.mobile.data.TimeProvider
 import ru.nto.guestmanagement.mobile.model.PassData
+import ru.nto.guestmanagement.mobile.model.PassStatus
+import ru.nto.guestmanagement.mobile.ui.PassQr
+import ru.nto.guestmanagement.mobile.ui.statusColor
 
 /** A2. Метка статуса и QR-код (или заглушка «QR-код недоступен»). */
 @Composable
 fun PassAccessPanel(data: PassData, timeProvider: TimeProvider, modifier: Modifier = Modifier) {
-    // TODO A2
+    val status = calculatePassStatus(data.pass, data.scans, timeProvider.now())
+    val textStatus = when (status) {
+        PassStatus.EXHAUSTED -> "Лимит проходов исчерпан"
+        PassStatus.NOT_STARTED -> "Ещё не действует"
+        PassStatus.ACTIVE -> "Активен"
+        PassStatus.EXPIRED -> "Истёк"
+        PassStatus.BLOCKED -> "Заблокирован"
+    }
+    val colorStatus: Int = when (status) {
+        PassStatus.EXHAUSTED -> R.color.status_exhausted
+        PassStatus.NOT_STARTED -> R.color.status_not_started
+        PassStatus.ACTIVE -> R.color.status_active
+        PassStatus.EXPIRED -> R.color.status_expired
+        PassStatus.BLOCKED -> R.color.status_blocked
+    }
+    Column(modifier = modifier) {
+        Text(
+            text = textStatus,
+            modifier = Modifier
+                .statusColor(colorResource(colorStatus))
+                .testTag("pass_status")
+        )
+        if (status == PassStatus.ACTIVE){
+            PassQr(data.pass.qrCode)
+        }
+        else{
+            Text(text = "", modifier = Modifier.testTag("pass_qr_hidden"))
+        }
+
+
+    }
 }

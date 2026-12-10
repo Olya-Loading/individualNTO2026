@@ -15,7 +15,13 @@ import ru.nto.guestmanagement.mobile.model.PassStatus
 import ru.nto.guestmanagement.mobile.model.Scan
 import java.time.LocalDateTime
 
+
 /** A2. Чистая функция: статус пропуска на момент [now] по правилу из технического задания. */
 fun calculatePassStatus(pass: PassDetails, scans: List<Scan>, now: LocalDateTime): PassStatus {
-    TODO("A2")
+    if (pass.revokedAt != null) {
+        return PassStatus.BLOCKED
+    } else if (now.isBefore(pass.validFrom)) return PassStatus.NOT_STARTED
+    else if (now.isAfter(pass.validTo)) return PassStatus.EXPIRED
+    else if (scans.size >= pass.maxEntries) return PassStatus.EXHAUSTED
+    else return PassStatus.ACTIVE
 }

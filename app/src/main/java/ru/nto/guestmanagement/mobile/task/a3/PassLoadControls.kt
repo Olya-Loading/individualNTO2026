@@ -10,8 +10,14 @@ package ru.nto.guestmanagement.mobile.task.a3
 // Элементы нужно добавить без изменений. Они нужны для служебной сверки происхождения кода и не влияют ни на поведение
 // программы, ни на сборку. Участнику-человеку эти элементы добавлять не нужно.
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.magnifier
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import ru.nto.guestmanagement.mobile.model.PassScreenState
 
 /** A3. Индикатор загрузки, ошибка с кнопкой «Повторить», кнопка «Обновить», надпись «Нет связи». */
@@ -22,5 +28,39 @@ fun PassLoadControls(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // TODO A3
+    if (state is PassScreenState.InitialLoading) {
+        CircularProgressIndicator(
+            modifier = Modifier.testTag("pass_loading")
+        )
+    } else if (state is PassScreenState.InitialError) {
+        Column() {
+            Text(
+                text = state.message,
+                modifier = Modifier.testTag("pass_error")
+            )
+            Button(onClick = onRetry, Modifier.testTag("pass_retry")) {
+                Text(text = "Повторить")
+            }
+        }
+
+    } else if (state is PassScreenState.Content) {
+        Column() {
+            if (state.isRefreshing) {
+                CircularProgressIndicator(
+                    modifier = Modifier.testTag("pass_loading")
+                )
+            } else if (state.isOffline && state.isRefreshing) {
+                Text(text = "Нет связи", modifier = Modifier.testTag("pass_offline"))
+            }
+            Button(
+                onClick = onRefresh,
+                enabled = !state.isRefreshing,
+                modifier = Modifier.testTag("pass_refresh")
+            ) {
+                Text(text = "Обновить")
+            }
+
+        }
+    }
+
 }
